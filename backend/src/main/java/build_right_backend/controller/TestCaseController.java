@@ -48,5 +48,24 @@ public class TestCaseController {
 
         return testCaseService.updateTestCaseStatus(testCaseId, status);
     }
+
+    @PutMapping("/{testCaseId}")
+    public TestCase updateTestCase(
+            @PathVariable Long testCaseId,
+            @Valid @RequestBody CreateTestCaseRequest request) {
+
+        return testCaseService.updateTestCase(
+                testCaseId,
+                request.getTitle(),
+                request.getSteps(),
+                request.getExpectedResult()
+        );
+    }
+
+    @DeleteMapping("/{testCaseId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteTestCase(@PathVariable Long testCaseId) {
+        testCaseService.deleteTestCase(testCaseId);
+    }
 }
 

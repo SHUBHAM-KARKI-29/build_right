@@ -49,6 +49,19 @@ const [testCaseExpectedResult, setTestCaseExpectedResult] = useState('')
 const [testCases, setTestCases] = useState([])
 const [testCaseMessage, setTestCaseMessage] = useState('')
 const [isTestCaseLoading, setIsTestCaseLoading] = useState(false)
+const [editingTestCaseId, setEditingTestCaseId] = useState(null)
+
+const [isDarkMode, setIsDarkMode] = useState(
+  () => localStorage.getItem('build_right_theme') === 'dark'
+)
+
+// Save selected theme
+useEffect(() => {
+  localStorage.setItem(
+    'build_right_theme',
+    isDarkMode ? 'dark' : 'light'
+  )
+}, [isDarkMode])
 
 useEffect(() => {
   if (!user) return
@@ -245,7 +258,7 @@ setActiveSection('Overview')
 
 if (user) {
 return (
-<main className="dashboard">
+<main className={isDarkMode ? 'dashboard dark-mode' : 'dashboard'}>
 <aside className="sidebar">
 <div className="sidebar-brand">
 <img src={logo} alt="build_right logo" />
@@ -304,6 +317,34 @@ return (
         <div className="header-profile">
           <span className="status-dot" />
           {user.name}
+
+          <button
+            type="button"
+            className="theme-toggle"
+            onClick={() => setIsDarkMode((previous) => !previous)}
+            aria-label={isDarkMode ? 'Switch to light mode' : 'Switch to dark mode'}
+            title={isDarkMode ? 'Switch to light mode' : 'Switch to dark mode'}
+          >
+            {isDarkMode ? (
+              <svg viewBox="0 0 24 24" width="20" height="20"
+                  fill="none" stroke="currentColor"
+                  strokeWidth="1.8" strokeLinecap="round"
+                  strokeLinejoin="round">
+                <circle cx="12" cy="12" r="4" />
+                <path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.65 17.65l1.42 1.42M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42" />
+              </svg>
+            ) : (
+              <svg viewBox="0 0 24 24" width="20" height="20"
+                  fill="none" stroke="currentColor"
+                  strokeWidth="1.8" strokeLinecap="round"
+                  strokeLinejoin="round">
+                <path
+                  transform="translate(24 0) scale(-1 1)"
+                  d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z"
+                />
+              </svg>
+            )}
+          </button>
         </div>
       </header>
 
@@ -619,6 +660,9 @@ return (
               ) : (
                 <>
                   <div className="test-case-form">
+                    <h3>
+                      {editingTestCaseId !== null ? 'Edit Test Case' : 'Create Test Case'}
+                    </h3>
                     <label>Select Requirement</label>
                     <select
                       value={selectedRequirementId}
@@ -639,35 +683,51 @@ return (
                       try {
                         const token = sessionStorage.getItem('build_right_token')
 
-                        const response = await fetch(
-                          `http://localhost:8080/api/test-cases/requirement/${selectedRequirementId}`,
-                          {
-                            method: 'POST',
-                            headers: {
-                              'Content-Type': 'application/json',
-                              Authorization: `Bearer ${token}`,
-                            },
-                            body: JSON.stringify({
-                              title: testCaseTitle,
-                              steps: testCaseSteps,
-                              expectedResult: testCaseExpectedResult,
-                            }),
-                          }
-                        )
+                        const isEditing = editingTestCaseId !== null
+
+                        const url = isEditing
+                          ? `http://localhost:8080/api/test-cases/${editingTestCaseId}`
+                          : `http://localhost:8080/api/test-cases/requirement/${selectedRequirementId}`
+
+                        const response = await fetch(url, {
+                          method: isEditing ? 'PUT' : 'POST',
+                          headers: {
+                            'Content-Type': 'application/json',
+                            Authorization: `Bearer ${token}`,
+                          },
+                          body: JSON.stringify({
+                            title: testCaseTitle,
+                            steps: testCaseSteps,
+                            expectedResult: testCaseExpectedResult,
+                          }),
+                        })
 
                         if (!response.ok) {
                           throw new Error(`Request failed: ${response.status}`)
                         }
 
                         const savedTestCase = await response.json()
-                        setTestCases((previous) => [...previous, savedTestCase])
+
+                        if (isEditing) {
+                          setTestCases((previous) =>
+                            previous.map((item) =>
+                              item.id === editingTestCaseId ? savedTestCase : item
+                            )
+                          )
+                          setTestCaseMessage('Test case updated successfully!')
+                        } else {
+                          setTestCases((previous) => [...previous, savedTestCase])
+                          setTestCaseMessage('Test case created successfully!')
+                        }
+
                         setTestCaseTitle('')
                         setTestCaseSteps('')
                         setTestCaseExpectedResult('')
-                        setTestCaseMessage('Test case created successfully!')
+                        setEditingTestCaseId(null)
+
                       } catch (error) {
-                        console.error('Error creating test case:', error)
-                        setTestCaseMessage('Could not create test case. Please try again.')
+                        console.error('Error saving test case:', error)
+                        setTestCaseMessage('Could not save test case. Please try again.')
                       } finally {
                         setIsTestCaseLoading(false)
                       }
@@ -698,7 +758,11 @@ return (
                       />
 
                       <button type="submit" disabled={isTestCaseLoading}>
-                        {isTestCaseLoading ? 'Saving...' : 'Create Test Case'}
+                        {isTestCaseLoading
+                          ? 'Saving...'
+                          : editingTestCaseId !== null
+                            ? 'Update Test Case'
+                            : 'Create Test Case'}
                       </button>
                     </form>
                   </div>
@@ -763,7 +827,68 @@ return (
                               <option value="FAIL">Fail</option>
                             </select>
                           </div>                          
+                          <div className="test-case-actions">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setEditingTestCaseId(testCase.id)
+                                setTestCaseTitle(testCase.title)
+                                setTestCaseSteps(testCase.steps)
+                                setTestCaseExpectedResult(testCase.expectedResult)
+                                setTestCaseMessage('Editing test case...')
+                              }}
+                            >
+                              Edit
+                            </button>
 
+                            <button
+                              type="button"
+                              onClick={async () => {
+                                const confirmed = window.confirm(
+                                  'Are you sure you want to delete this test case?'
+                                )
+
+                                if (!confirmed) return
+
+                                try {
+                                  const token = sessionStorage.getItem('build_right_token')
+
+                                  const response = await fetch(
+                                    `http://localhost:8080/api/test-cases/${testCase.id}`,
+                                    {
+                                      method: 'DELETE',
+                                      headers: {
+                                        Authorization: `Bearer ${token}`,
+                                      },
+                                    }
+                                  )
+
+                                  if (!response.ok) {
+                                    throw new Error(`Request failed: ${response.status}`)
+                                  }
+
+                                  setTestCases((previous) =>
+                                    previous.filter((item) => item.id !== testCase.id)
+                                  )
+
+                                  if (editingTestCaseId === testCase.id) {
+                                    setEditingTestCaseId(null)
+                                    setTestCaseTitle('')
+                                    setTestCaseSteps('')
+                                    setTestCaseExpectedResult('')
+                                  }
+
+                                  setTestCaseMessage('Test case deleted successfully!')
+                                } catch (error) {
+                                  console.error('Error deleting test case:', error)
+                                  setTestCaseMessage('Could not delete test case. Please try again.')
+                                }
+                              }}
+                            >
+                              Delete
+                            </button>
+
+                          </div>
                         </article>
                       ))
                     )}

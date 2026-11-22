@@ -1019,3 +1019,251 @@ display: none;
   margin-bottom: 16px;
   padding: 20px;
 }
+
+/* Test Case Action Buttons */
+
+.test-case-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.test-case-actions button {
+  padding: 9px 20px;
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+/* Edit Button */
+.test-case-actions button:first-child {
+  background: #6035e8;
+  color: #ffffff;
+}
+
+.test-case-actions button:first-child:hover {
+  background: #4b25c7;
+  transform: translateY(-2px);
+}
+
+/* Delete Button */
+.test-case-actions button:last-child {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.test-case-actions button:last-child:hover {
+  background: #fecaca;
+  transform: translateY(-2px);
+}
+
+/* Test Case Status Section */
+
+.test-case-status {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.test-case-status label {
+  font-weight: 600;
+  color: #29233d;
+  font-size: 14px;
+}
+
+.test-case-status select {
+  padding: 8px 32px 8px 12px;
+  border: 1px solid #dcd8e8;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #29233d;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.test-case-status select:hover {
+  border-color: #6035e8;
+}
+
+.test-case-status select:focus {
+  border-color: #6035e8;
+  box-shadow: 0 0 0 3px rgba(96, 53, 232, 0.12);
+}
+
+/* Dark Mode Toggle Button */
+.theme-toggle {
+  margin-left: 16px;
+  padding: 8px 12px;
+  border: 1px solid #dcd8e8;
+  border-radius: 8px;
+  background: #ffffff;
+  font-size: 18px;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.theme-toggle:hover {
+  background: #f0edff;
+  transform: translateY(-2px);
+}
+
+/* =========================
+   BUILD_RIGHT DARK THEME
+========================= */
+
+.dashboard.dark-mode {
+  background: #090909;
+  color: #ffffff;
+}
+
+.dashboard.dark-mode .dashboard-main {
+  background: #090909;
+  color: #ffffff;
+}
+
+/* Header */
+
+.dashboard.dark-mode .dashboard-header {
+  background: #171717;
+  border-bottom-color: #303030;
+}
+
+.dashboard.dark-mode .dashboard-header h1,
+.dashboard.dark-mode .dashboard-header p {
+  color: #ffffff;
+}
+
+.dashboard.dark-mode .header-profile {
+  background: #262626;
+  border-color: #404040;
+  color: #ffffff;
+}
+
+.dashboard.dark-mode .breadcrumb {
+  color: #a3a3a3;
+}
+
+/* Cards */
+
+.dashboard.dark-mode .welcome-banner,
+.dashboard.dark-mode .stat-card,
+.dashboard.dark-mode .recent-panel,
+.dashboard.dark-mode .section-placeholder,
+.dashboard.dark-mode .project-form,
+.dashboard.dark-mode .requirements-container .project-form,
+.dashboard.dark-mode .test-case-form {
+  background: #171717;
+  border-color: #303030;
+  color: #ffffff;
+  box-shadow: none;
+}
+
+.dashboard.dark-mode .projects-list .project-card,
+.dashboard.dark-mode .requirements-list .project-card,
+.dashboard.dark-mode .test-cases-list .project-card {
+  background: #171717;
+  border-color: #303030;
+  border-left-color: #8055f7;
+  box-shadow: none;
+}
+
+/* Headings */
+
+.dashboard.dark-mode h2,
+.dashboard.dark-mode h3,
+.dashboard.dark-mode h4,
+.dashboard.dark-mode .stat-card strong,
+.dashboard.dark-mode .welcome-banner h2 {
+  color: #ffffff;
+}
+
+/* Secondary text */
+
+.dashboard.dark-mode .welcome-banner p,
+.dashboard.dark-mode .section-heading p,
+.dashboard.dark-mode .recent-panel p,
+.dashboard.dark-mode .stat-card p,
+.dashboard.dark-mode .stat-card > span,
+.dashboard.dark-mode .section-placeholder p,
+.dashboard.dark-mode .projects-list .project-card p,
+.dashboard.dark-mode .requirements-list .project-card p {
+  color: #a3a3a3;
+}
+
+/* Forms */
+
+.dashboard.dark-mode .project-form label,
+.dashboard.dark-mode .requirements-container label,
+.dashboard.dark-mode .test-case-form label,
+.dashboard.dark-mode .test-case-status label {
+  color: #ffffff;
+}
+
+.dashboard.dark-mode input,
+.dashboard.dark-mode textarea,
+.dashboard.dark-mode select {
+  background-color: #262626;
+  border-color: #404040;
+  color: #ffffff;
+}
+
+.dashboard.dark-mode input::placeholder,
+.dashboard.dark-mode textarea::placeholder {
+  color: #a3a3a3;
+}
+
+.dashboard.dark-mode input:focus,
+.dashboard.dark-mode textarea:focus,
+.dashboard.dark-mode select:focus {
+  border-color: #8055f7;
+  box-shadow: 0 0 0 3px rgba(128, 85, 247, 0.2);
+}
+
+/* Purple buttons and accents */
+
+.dashboard.dark-mode .primary-action,
+.dashboard.dark-mode .test-case-form button,
+.dashboard.dark-mode .test-case-actions button:first-child {
+  background: #8055f7;
+  color: #ffffff;
+}
+
+.dashboard.dark-mode .primary-action:hover,
+.dashboard.dark-mode .test-case-form button:hover,
+.dashboard.dark-mode .test-case-actions button:first-child:hover {
+  background: #6940d9;
+}
+
+/* Delete button */
+
+.dashboard.dark-mode .test-case-actions button:last-child {
+  background: #3a2020;
+  color: #ffaaaa;
+}
+
+/* Status */
+
+.dashboard.dark-mode .test-case-status select {
+  background: #262626;
+  color: #ffffff;
+  border-color: #404040;
+}
+
+/* Theme toggle */
+
+.dashboard.dark-mode .theme-toggle {
+  background: #262626;
+  border-color: #404040;
+  color: #ffffff;
+}
+
+.dashboard.dark-mode .theme-toggle:hover {
+  background: #3a3a3a;
+}

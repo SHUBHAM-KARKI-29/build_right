@@ -59,5 +59,27 @@ public class TestCaseService {
 
         return testCaseRepository.save(testCase);
     }
+
+    public TestCase updateTestCase(
+        Long testCaseId,
+        String title,
+        String steps,
+        String expectedResult) {
+
+    TestCase testCase = testCaseRepository.findById(testCaseId).orElseThrow(() -> new RuntimeException("Test case not found"));
+
+        testCase.setTitle(title);
+        testCase.setSteps(steps);
+        testCase.setExpectedResult(expectedResult);
+
+        return testCaseRepository.save(testCase);
+    }
+
+    public void deleteTestCase(Long testCaseId) {
+
+        TestCase testCase = testCaseRepository.findById(testCaseId).orElseThrow(() -> new RuntimeException("Test case not found"));
+
+        testCaseRepository.delete(testCase);
+    }
 }
 

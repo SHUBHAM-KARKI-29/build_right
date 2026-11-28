@@ -51,6 +51,19 @@ const [testCaseMessage, setTestCaseMessage] = useState('')
 const [isTestCaseLoading, setIsTestCaseLoading] = useState(false)
 const [editingTestCaseId, setEditingTestCaseId] = useState(null)
 
+const [bugTitle, setBugTitle] = useState('')
+const [bugDescription, setBugDescription] = useState('')
+const [bugReproductionSteps, setBugReproductionSteps] = useState('')
+const [bugExpectedResult, setBugExpectedResult] = useState('')
+const [bugActualResult, setBugActualResult] = useState('')
+const [bugSeverity, setBugSeverity] = useState('MEDIUM')
+const [bugPriority, setBugPriority] = useState('MEDIUM')
+
+const [bugs, setBugs] = useState([])
+const [bugMessage, setBugMessage] = useState('')
+const [isBugLoading, setIsBugLoading] = useState(false)
+const [editingBugId, setEditingBugId] = useState(null)
+
 const [isDarkMode, setIsDarkMode] = useState(
   () => localStorage.getItem('build_right_theme') === 'dark'
 )
@@ -178,6 +191,44 @@ useEffect(() => {
 
   loadTestCases()
 }, [activeSection, selectedRequirementId, user])
+
+useEffect(() => {
+  if (activeSection !== 'Bugs' || !selectedProjectId || !user) {
+    return
+  }
+
+  const loadBugs = async () => {
+    setIsBugLoading(true)
+    setBugMessage('')
+
+    try {
+      const token = sessionStorage.getItem('build_right_token')
+
+      const response = await fetch(
+        `http://localhost:8080/api/bugs/project/${selectedProjectId}`,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      )
+
+      if (!response.ok) {
+        throw new Error(`Request failed: ${response.status}`)
+      }
+
+      const data = await response.json()
+      setBugs(data)
+    } catch (error) {
+      console.error('Error loading bugs:', error)
+      setBugMessage('Could not load bugs. Please try again.')
+    } finally {
+      setIsBugLoading(false)
+    }
+  }
+
+  loadBugs()
+}, [activeSection, selectedProjectId, user])
 
 async function handleSubmit(event) {
 event.preventDefault()
@@ -898,6 +949,348 @@ return (
             </div>
           )}
 
+          {activeSection === 'Bugs' && (
+            <div className="bugs-container">
+              <h2>Bug Tracking</h2>
+              <p>Report, track, and manage bugs in your projects.</p>
+
+              {projects.length === 0 ? (
+                <p>Please create a project first.</p>
+              ) : (
+                <>
+                  <form
+                    className="project-form"
+                    onSubmit={async (event) => {
+                      event.preventDefault()
+                      setIsBugLoading(true)
+                      setBugMessage('')
+
+                      try {
+                        const token = sessionStorage.getItem('build_right_token')
+
+                        const response = await fetch(
+                          editingBugId !== null
+                            ? `http://localhost:8080/api/bugs/${editingBugId}`
+                            : `http://localhost:8080/api/bugs/project/${selectedProjectId}`,
+                          {
+                            method: editingBugId !== null ? 'PUT' : 'POST',
+                            headers: {
+                              'Content-Type': 'application/json',
+                              Authorization: `Bearer ${token}`,
+                            },
+                            body: JSON.stringify({
+                              title: bugTitle.trim(),
+                              description: bugDescription.trim(),
+                              reproductionSteps: bugReproductionSteps.trim(),
+                              expectedResult: bugExpectedResult.trim(),
+                              actualResult: bugActualResult.trim(),
+                              severity: bugSeverity,
+                              priority: bugPriority,
+                            }),
+                          }
+                        )
+
+                        if (!response.ok) {
+                          throw new Error(`Request failed: ${response.status}`)
+                        }
+
+                        const savedBug = await response.json()
+
+                        if (editingBugId !== null) {
+                          setBugs((current) =>
+                            current.map((bug) =>
+                              bug.id === editingBugId ? savedBug : bug
+                            )
+                          )
+                          setBugMessage('Bug updated successfully!')
+                        } else {
+                          setBugs((current) => [...current, savedBug])
+                          setBugMessage('Bug reported successfully!')
+                        }
+
+                        setBugTitle('')
+                        setBugDescription('')
+                        setBugReproductionSteps('')
+                        setBugExpectedResult('')
+                        setBugActualResult('')
+                        setBugSeverity('MEDIUM')
+                        setBugPriority('MEDIUM')
+                        setEditingBugId(null)
+
+                        setBugMessage('Bug reported successfully!')
+                      } catch (error) {
+                        console.error('Bug creation failed:', error)
+                        setBugMessage('Could not report bug. Please try again.')
+                      } finally {
+                        setIsBugLoading(false)
+                      }
+                    }}
+                  >
+
+                  <label>
+                    Select project
+                    <select
+                      value={selectedProjectId}
+                      onChange={(event) => {
+                        setSelectedProjectId(event.target.value)
+                        setBugs([])
+                      }}
+                      required
+                    >
+                      <option value="">Select a project</option>
+                      {projects.map((project) => (
+                        <option key={project.id} value={String(project.id)}>
+                          {project.name}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+
+                  <label>
+                    Bug title
+                    <input
+                      type="text"
+                      placeholder="e.g. Login button not responding"
+                      value={bugTitle}
+                      onChange={(event) => setBugTitle(event.target.value)}
+                      required
+                    />
+                  </label>
+
+                  <label>
+                    Bug description
+                    <textarea
+                      placeholder="Describe the bug you encountered..."
+                      value={bugDescription}
+                      onChange={(event) => setBugDescription(event.target.value)}
+                      rows={4}
+                      required
+                    />
+                  </label>
+
+                  <label>
+                    Reproduction steps
+                    <textarea
+                      placeholder="1. Open the login page&#10;2. Enter valid credentials&#10;3. Click Login"
+                      value={bugReproductionSteps}
+                      onChange={(event) =>
+                        setBugReproductionSteps(event.target.value)
+                      }
+                      rows={4}
+                      required
+                    />
+                  </label>
+
+                  <label>
+                    Expected result
+                    <textarea
+                      placeholder="What should happen?"
+                      value={bugExpectedResult}
+                      onChange={(event) => setBugExpectedResult(event.target.value)}
+                      rows={3}
+                      required
+                    />
+                  </label>
+
+                  <label>
+                    Actual result
+                    <textarea
+                      placeholder="What actually happened?"
+                      value={bugActualResult}
+                      onChange={(event) => setBugActualResult(event.target.value)}
+                      rows={3}
+                      required
+                    />
+                  </label>
+
+                  <label>
+                    Severity
+                    <select
+                      value={bugSeverity}
+                      onChange={(event) => setBugSeverity(event.target.value)}
+                      required
+                    >
+                      <option value="LOW">Low</option>
+                      <option value="MEDIUM">Medium</option>
+                      <option value="HIGH">High</option>
+                      <option value="CRITICAL">Critical</option>
+                    </select>
+                  </label>
+
+                  <label>
+                    Priority
+                    <select
+                      value={bugPriority}
+                      onChange={(event) => setBugPriority(event.target.value)}
+                      required
+                    >
+                      <option value="LOW">Low</option>
+                      <option value="MEDIUM">Medium</option>
+                      <option value="HIGH">High</option>
+                    </select>
+                  </label>
+
+                  <button
+                    className="primary-action"
+                    type="submit"
+                    disabled={isBugLoading || !selectedProjectId}
+                  >
+                    {isBugLoading
+                      ? editingBugId !== null
+                        ? 'Updating bug...'
+                        : 'Saving bug...'
+                      : editingBugId !== null
+                        ? 'Update Bug'
+                        : 'Report Bug'}
+                  </button>
+
+                  </form>
+
+                  {bugMessage && (
+                    <p role="status">{bugMessage}</p>
+                  )}
+
+                  <div className="bugs-list">
+                    <h3>Saved Bugs</h3>
+
+                    {isBugLoading ? (
+                      <p>Loading bugs...</p>
+                    ) : bugs.length === 0 ? (
+                      <p>No bugs reported for this project yet.</p>
+                    ) : (
+                      bugs.map((bug) => (
+                        <article className="project-card" key={bug.id}>
+                          <h4>{bug.title}</h4>
+
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setEditingBugId(bug.id)
+                              setBugTitle(bug.title)
+                              setBugDescription(bug.description)
+                              setBugReproductionSteps(bug.reproductionSteps)
+                              setBugExpectedResult(bug.expectedResult)
+                              setBugActualResult(bug.actualResult)
+                              setBugSeverity(bug.severity)
+                              setBugPriority(bug.priority)
+                              setBugMessage('Editing bug...')
+                            }}
+                          >
+                            Edit
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={async () => {
+                              const confirmed = window.confirm(
+                                `Delete bug "${bug.title}"?`
+                              )
+
+                              if (!confirmed) return
+
+                              try {
+                                const token = sessionStorage.getItem('build_right_token')
+                                const response = await fetch(
+                                  `http://localhost:8080/api/bugs/${bug.id}`,
+                                  {
+                                    method: 'DELETE',
+                                    headers: {
+                                      Authorization: `Bearer ${token}`,
+                                    },
+                                  }
+                                )
+
+                                if (!response.ok) {
+                                  throw new Error(`Request failed: ${response.status}`)
+                                }
+
+                                setBugs((current) =>
+                                  current.filter((item) => item.id !== bug.id)
+                                )
+
+                                if (editingBugId === bug.id) {
+                                  setEditingBugId(null)
+                                  setBugTitle('')
+                                  setBugDescription('')
+                                  setBugReproductionSteps('')
+                                  setBugExpectedResult('')
+                                  setBugActualResult('')
+                                  setBugSeverity('MEDIUM')
+                                  setBugPriority('MEDIUM')
+                                }
+
+                                setBugMessage('Bug deleted successfully!')
+                              } catch (error) {
+                                console.error('Error deleting bug:', error)
+                                setBugMessage('Could not delete bug. Please try again.')
+                              }
+                            }}
+                          >
+                            Delete
+                          </button>
+
+                          <p>{bug.description}</p>
+                          <p><strong>Severity:</strong> {bug.severity}</p>
+                          <p><strong>Priority:</strong> {bug.priority}</p>
+                          
+                          <div className="bug-status">
+                            <label>
+                              Status
+                              <select
+                                value={bug.status}
+                                onChange={async (event) => {
+                                  const newStatus = event.target.value
+
+                                  try {
+                                    const token = sessionStorage.getItem('build_right_token')
+
+                                    const response = await fetch(
+                                      `http://localhost:8080/api/bugs/${bug.id}/status?status=${newStatus}`,
+                                      {
+                                        method: 'PATCH',
+                                        headers: {
+                                          Authorization: `Bearer ${token}`,
+                                        },
+                                      }
+                                    )
+
+                                    if (!response.ok) {
+                                      throw new Error(`Request failed: ${response.status}`)
+                                    }
+
+                                    setBugs((current) =>
+                                      current.map((item) =>
+                                        item.id === bug.id
+                                          ? { ...item, status: newStatus }
+                                          : item
+                                      )
+                                    )
+                                  } catch (error) {
+                                    console.error('Error updating bug status:', error)
+                                    setBugMessage('Could not update bug status. Please try again.')
+                                  }
+                                }}
+                              >
+                                <option value="OPEN">Open</option>
+                                <option value="IN_PROGRESS">In Progress</option>
+                                <option value="RESOLVED">Resolved</option>
+                                <option value="CLOSED">Closed</option>
+                              </select>
+                            </label>
+                          </div>
+
+                          <p><strong>Reproduction steps:</strong> {bug.reproductionSteps}</p>
+                          <p><strong>Expected result:</strong> {bug.expectedResult}</p>
+                          <p><strong>Actual result:</strong> {bug.actualResult}</p>
+                        </article>
+                      ))
+                    )}
+                  </div>
+                </>
+              )}
+            </div>
+          )}
+
         </section>
       </div>
     )}
@@ -905,7 +1298,6 @@ return (
 </main>
 )
 }
-
 
 return (
 <main className="auth-page">

@@ -401,3 +401,11 @@ For every coding task:
 - Keep backend APIs and frontend integration synchronized.
 - Document significant changes and update this progress file regularly.
 - Maintain clear Git commit history.
+
+## Day 10 — Bug Tracking
+
+- Added bug reporting and project-specific bug listing.
+- Added bug editing and deletion.
+- Added bug status updates: OPEN, IN_PROGRESS, RESOLVED, and CLOSED.
+- Verified bug creation, editing, status changes, and deletion through the UI.
+- Confirmed deleted bugs remain deleted after refreshing the page.

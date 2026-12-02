@@ -342,16 +342,16 @@ Before using `git add .`, check for unnecessary files, backups, and secrets.
 
 ## 10. Current Project Status
 
-**Completed:** Day 1–8
-
-**Current milestone:** Core project, requirements, and test case management.
+**Completed:** Day 1–11
+**Current milestone:** Core project, requirements, test case management, bug tracking, and reports.
 
 Verified:
 - User authentication.
 - Project creation and listing.
 - Requirement creation and listing.
-- Test case creation and listing.
-- Test case status updates.
+- Test case creation, listing, and status updates.
+- Bug creation, listing, editing, deletion, and status updates.
+- Reports for test case and bug counts, with project selection.
 - PostgreSQL persistence.
 - JWT-protected API requests.
 - Frontend and backend integration.
@@ -360,14 +360,12 @@ Verified:
 
 Potential improvements for future development:
 
+- Automated backend tests.
+- Automated frontend tests.
 - Clean API responses using DTOs.
 - Better exception handling and validation responses.
 - User-specific project access and authorization checks.
-- Automated backend tests.
-- Automated frontend tests.
-- Better dashboard statistics.
-- Bug management.
-- Reports and analytics.
+- More detailed reports and analytics.
 - AI-assisted functionality.
 - UI and UX improvements.
 
@@ -375,7 +373,7 @@ These are future possibilities, not features already implemented.
 
 ## 12. Next Development Session
 
-**Next: Day 9**
+**Next: Day 12**
 
 Start by reviewing the current code and project state before implementing the next feature.
 
@@ -409,3 +407,12 @@ For every coding task:
 - Added bug status updates: OPEN, IN_PROGRESS, RESOLVED, and CLOSED.
 - Verified bug creation, editing, status changes, and deletion through the UI.
 - Confirmed deleted bugs remain deleted after refreshing the page.
+
+## Day 11 — Reports
+
+- Added a Reports section to the dashboard.
+- Added a project dropdown so reports can be viewed for the selected project.
+- Displayed report totals for test cases, passed, failed, and not-run test cases.
+- Displayed bug totals by status: OPEN, IN_PROGRESS, and RESOLVED.
+- Loaded report data from the existing requirements, test cases, and bugs APIs.
+- Verified that switching projects updates the report counts.

@@ -50,6 +50,10 @@ const [testCases, setTestCases] = useState([])
 const [testCaseMessage, setTestCaseMessage] = useState('')
 const [isTestCaseLoading, setIsTestCaseLoading] = useState(false)
 const [editingTestCaseId, setEditingTestCaseId] = useState(null)
+const [reportTestCases, setReportTestCases] = useState([])
+const [reportBugs, setReportBugs] = useState([])
+const [isReportLoading, setIsReportLoading] = useState(false)
+const [reportMessage, setReportMessage] = useState('')
 
 const [bugTitle, setBugTitle] = useState('')
 const [bugDescription, setBugDescription] = useState('')
@@ -117,7 +121,7 @@ useEffect(() => {
 }, [requirements, selectedRequirementId])
 
 useEffect(() => {
-  if (!['Requirements', 'Test Cases'].includes(activeSection) || !selectedProjectId || !user) {
+  if (!['Requirements', 'Test Cases', 'Reports'].includes(activeSection) || !selectedProjectId || !user) {
     return
   }
 
@@ -228,6 +232,73 @@ useEffect(() => {
   }
 
   loadBugs()
+}, [activeSection, selectedProjectId, user])
+
+useEffect(() => {
+  if (activeSection !== 'Reports' || !selectedProjectId || !user) {
+    return
+  }
+
+  const loadReportData = async () => {
+    setIsReportLoading(true)
+    setReportMessage('')
+
+    try {
+      const token = sessionStorage.getItem('build_right_token')
+      const headers = {
+        Authorization: `Bearer ${token}`,
+      }
+
+      const requirementsResponse = await fetch(
+        `http://localhost:8080/api/requirements/project/${selectedProjectId}`,
+        { headers }
+      )
+
+      if (!requirementsResponse.ok) {
+        throw new Error(`Requirements request failed: ${requirementsResponse.status}`)
+      }
+
+      const projectRequirements = await requirementsResponse.json()
+
+      const testCaseResponses = await Promise.all(
+        projectRequirements.map((requirement) =>
+          fetch(
+            `http://localhost:8080/api/test-cases/requirement/${requirement.id}`,
+            { headers }
+          )
+        )
+      )
+
+      if (testCaseResponses.some((response) => !response.ok)) {
+        throw new Error('One or more test case requests failed')
+      }
+
+      const testCaseGroups = await Promise.all(
+        testCaseResponses.map((response) => response.json())
+      )
+
+      const bugsResponse = await fetch(
+        `http://localhost:8080/api/bugs/project/${selectedProjectId}`,
+        { headers }
+      )
+
+      if (!bugsResponse.ok) {
+        throw new Error(`Bugs request failed: ${bugsResponse.status}`)
+      }
+
+      const projectBugs = await bugsResponse.json()
+
+      setReportTestCases(testCaseGroups.flat())
+      setReportBugs(projectBugs)
+    } catch (error) {
+      console.error('Error loading report data:', error)
+      setReportMessage('Could not load report data. Please try again.')
+    } finally {
+      setIsReportLoading(false)
+    }
+  }
+
+  loadReportData()
 }, [activeSection, selectedProjectId, user])
 
 async function handleSubmit(event) {
@@ -1017,7 +1088,6 @@ return (
                         setBugPriority('MEDIUM')
                         setEditingBugId(null)
 
-                        setBugMessage('Bug reported successfully!')
                       } catch (error) {
                         console.error('Bug creation failed:', error)
                         setBugMessage('Could not report bug. Please try again.')
@@ -1285,6 +1355,79 @@ return (
                         </article>
                       ))
                     )}
+                  </div>
+                </>
+              )}
+            </div>
+          )}
+
+          {activeSection === 'Reports' && (
+            <div className="reports-container">
+              <h2>Reports</h2>
+
+              <label>
+                Select project
+                <select
+                  value={selectedProjectId}
+                  onChange={(event) => setSelectedProjectId(event.target.value)}
+                  required
+                >
+                  {projects.map((project) => (
+                    <option key={project.id} value={String(project.id)}>
+                      {project.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+
+              {!selectedProjectId ? (
+                <p>Please select a project to view its report.</p>
+              ) : isReportLoading ? (
+                <p>Loading report...</p>
+              ) : reportMessage ? (
+                <p role="status">{reportMessage}</p>
+              ) : (
+                <>
+                  <div className="report-summary">
+                    <div className="project-card">
+                      <h3>Total Test Cases</h3>
+                      <p>{reportTestCases.length}</p>
+                    </div>
+
+                    <div className="project-card">
+                      <h3>Passed</h3>
+                      <p>{reportTestCases.filter((testCase) => testCase.status === 'PASS').length}</p>
+                    </div>
+
+                    <div className="project-card">
+                      <h3>Failed</h3>
+                      <p>{reportTestCases.filter((testCase) => testCase.status === 'FAIL').length}</p>
+                    </div>
+
+                    <div className="project-card">
+                      <h3>Not Run</h3>
+                      <p>{reportTestCases.filter((testCase) => testCase.status === 'NOT_RUN').length}</p>
+                    </div>
+
+                    <div className="project-card">
+                      <h3>Total Bugs</h3>
+                      <p>{reportBugs.length}</p>
+                    </div>
+
+                    <div className="project-card">
+                      <h3>Open Bugs</h3>
+                      <p>{reportBugs.filter((bug) => bug.status === 'OPEN').length}</p>
+                    </div>
+
+                    <div className="project-card">
+                      <h3>In Progress Bugs</h3>
+                      <p>{reportBugs.filter((bug) => bug.status === 'IN_PROGRESS').length}</p>
+                    </div>
+
+                    <div className="project-card">
+                      <h3>Resolved Bugs</h3>
+                      <p>{reportBugs.filter((bug) => bug.status === 'RESOLVED').length}</p>
+                    </div>
                   </div>
                 </>
               )}

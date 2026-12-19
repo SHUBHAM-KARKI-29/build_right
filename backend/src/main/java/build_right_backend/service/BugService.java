@@ -1,5 +1,6 @@
 package build_right_backend.service;
 
+import build_right_backend.exception.ResourceNotFoundException;
 import build_right_backend.entity.Bug;
 import build_right_backend.entity.Project;
 import build_right_backend.repository.BugRepository;
@@ -32,7 +33,7 @@ public class BugService {
             String priority) {
 
         Project project = projectRepository.findById(projectId)
-                .orElseThrow(() -> new RuntimeException("Project not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Project not found"));
 
         Bug bug = new Bug();
         bug.setTitle(title);
@@ -53,7 +54,7 @@ public class BugService {
 
     public Bug getBugById(Long bugId) {
         return bugRepository.findById(bugId)
-                .orElseThrow(() -> new RuntimeException("Bug not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Bug not found"));
     }
 
     public Bug updateBug(

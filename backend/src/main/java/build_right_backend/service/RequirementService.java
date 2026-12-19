@@ -1,5 +1,6 @@
 package build_right_backend.service;
 
+import build_right_backend.exception.ResourceNotFoundException;
 import build_right_backend.entity.Project;
 import build_right_backend.entity.Requirement;
 import build_right_backend.repository.ProjectRepository;
@@ -24,7 +25,7 @@ public class RequirementService {
     public Requirement createRequirement(Long projectId, String title, String description) {
 
         Project project = projectRepository.findById(projectId)
-                .orElseThrow(() -> new RuntimeException("Project not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Project not found"));
 
         Requirement requirement = new Requirement();
         requirement.setTitle(title);
@@ -37,7 +38,7 @@ public class RequirementService {
     public List<Requirement> getRequirementsByProject(Long projectId) {
 
         if (!projectRepository.existsById(projectId)) {
-            throw new RuntimeException("Project not found");
+            throw new ResourceNotFoundException("Project not found");
         }
 
         return requirementRepository.findByProjectId(projectId);

@@ -1,5 +1,6 @@
 package build_right_backend.service;
 
+import build_right_backend.exception.ResourceNotFoundException;
 import build_right_backend.entity.Requirement;
 import build_right_backend.entity.TestCase;
 import build_right_backend.repository.RequirementRepository;
@@ -28,7 +29,7 @@ public class TestCaseService {
             String expectedResult) {
 
         Requirement requirement = requirementRepository.findById(requirementId)
-                .orElseThrow(() -> new RuntimeException("Requirement not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Requirement not found"));
 
         TestCase testCase = new TestCase();
         testCase.setTitle(title);
@@ -41,7 +42,7 @@ public class TestCaseService {
 
     public List<TestCase> getTestCasesByRequirement(Long requirementId) {
         if (!requirementRepository.existsById(requirementId)) {
-            throw new RuntimeException("Requirement not found");
+            throw new ResourceNotFoundException("Requirement not found");
         }
 
         return testCaseRepository.findByRequirementId(requirementId);
@@ -53,7 +54,7 @@ public class TestCaseService {
         }
 
         TestCase testCase = testCaseRepository.findById(testCaseId)
-                .orElseThrow(() -> new RuntimeException("Test case not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Test case not found"));
 
         testCase.setStatus(status);
 
@@ -66,7 +67,7 @@ public class TestCaseService {
         String steps,
         String expectedResult) {
 
-    TestCase testCase = testCaseRepository.findById(testCaseId).orElseThrow(() -> new RuntimeException("Test case not found"));
+    TestCase testCase = testCaseRepository.findById(testCaseId).orElseThrow(() -> new ResourceNotFoundException("Test case not found"));
 
         testCase.setTitle(title);
         testCase.setSteps(steps);
@@ -77,7 +78,7 @@ public class TestCaseService {
 
     public void deleteTestCase(Long testCaseId) {
 
-        TestCase testCase = testCaseRepository.findById(testCaseId).orElseThrow(() -> new RuntimeException("Test case not found"));
+        TestCase testCase = testCaseRepository.findById(testCaseId).orElseThrow(() -> new ResourceNotFoundException("Test case not found"));
 
         testCaseRepository.delete(testCase);
     }

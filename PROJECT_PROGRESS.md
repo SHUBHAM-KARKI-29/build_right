@@ -353,3 +353,13 @@ Day 12 — Automated Backend Testing
 - Ran the complete Maven test suite successfully with DB_PASSWORD configured.
 - The full suite includes the Spring Boot application context test, for 29 tests total.
 - Service-layer unit tests use Mockito and do not require PostgreSQL; the application context test does require the configured database connection.
+
+### Day 13 — Global Exception Handling
+- Added a custom `ResourceNotFoundException` to handle missing resources.
+- Created a centralized `GlobalExceptionHandler` using Spring's `@RestControllerAdvice`.
+- Configured HTTP 404 responses for missing projects, requirements, test cases, and bugs.
+- Configured HTTP 400 responses for invalid arguments, including invalid test-case statuses.
+- Added a generic HTTP 500 response for unexpected exceptions without exposing internal error details.
+- Updated RequirementService, TestCaseService, and BugService to use `ResourceNotFoundException`.
+- Verified HTTP 404 and HTTP 400 responses through manual API testing.
+- Ran the complete Maven test suite successfully with zero failures.

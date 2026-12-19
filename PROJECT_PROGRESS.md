@@ -363,3 +363,13 @@ Day 12 — Automated Backend Testing
 - Updated RequirementService, TestCaseService, and BugService to use `ResourceNotFoundException`.
 - Verified HTTP 404 and HTTP 400 responses through manual API testing.
 - Ran the complete Maven test suite successfully with zero failures.
+
+### Day 14 — Full-Stack Integration Verification
+- Verified React frontend connectivity with the Spring Boot backend.
+- Verified login and JWT authentication.
+- Verified project creation and retrieval from PostgreSQL.
+- Verified requirements retrieval and project relationships.
+- Verified test case retrieval and persistence after browser refresh.
+- Created a test bug and verified bug persistence after browser refresh.
+- Verified Reports functionality and project-specific test case and bug counts.
+- Confirmed successful integration across the main application modules.
